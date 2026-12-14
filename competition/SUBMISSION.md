@@ -53,7 +53,7 @@ We adapted the [Halo 1.3.0 Qwen3 LoRA example](https://github.com/whitecircle/ha
 
 Questions where the base model ran out of tokens accounted for 1,040 of the net gain of 1,109 correct answers. The test measures accuracy within that budget.
 
-We selected B after seeing all four scores, despite 23 more errors than the base model on 640 BFCL tool-use questions. IFEval prompt-strict fell from 84.1% to 79.3% and GSM8K 8-shot strict from 92.8% to 85.3%. MMLU did not finish.
+We selected B after seeing all four scores, despite 23 more errors than the base model on 640 BFCL tool-use questions. IFEval prompt-strict fell from 84.1% to 79.3% and GSM8K 8-shot strict from 92.8% to 85.3%. On zero-shot GSM8K, accuracy fell from 93.6% to 57.2% when scoring the requested boxed answer and from 80.8% to 78.8% when scoring the last number. The scorer found no parseable boxed number in 34.6% of B’s replies. MMLU did not finish.
 
 ## Acknowledgment
 

@@ -1,4 +1,5 @@
-"""Historical run only. Use train_worked.sh in the repository for reproduction."""
+"""Historical run only. The script name was updated from train.sh to train_worked.sh.
+This wrapper uses the old output path. Run train_worked.sh directly to reproduce."""
 import os
 import subprocess
 
