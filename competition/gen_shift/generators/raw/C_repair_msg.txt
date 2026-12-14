@@ -1,0 +1,6 @@
+Your program runs, and its answers are correct. Two requirements are not met:
+
+1. Specification section 6: between 5% and 25% of items must have no feasible start, measured over generate(2000, seed). Over generate(2000, 2), 49.0% of your items have no feasible start. Your cap applies only to the last stage, so the earlier stages push the rate above it.
+2. Requirement 3 (deterministic): with the same seed, your output changes from one Python process to the next unless PYTHONHASHSEED is fixed. The order you iterate over sets depends on the hash seed.
+
+Reply with the corrected full file, in one Python code block. Keep everything else as it is.
