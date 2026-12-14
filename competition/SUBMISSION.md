@@ -9,7 +9,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: Qwen/Qwen3-4B-Instruct-2507
 - Category (optimization tracks): not applicable
 - Reference row (optimization tracks): not applicable
-- Best-use tracks: nebius
+- Best-use tracks: nebius, modal
 - Team lead: @sunnyadn
 - Branch of the public fork that holds the final code: ft-genshift
 - [Post on X](https://x.com/SunnyYang1999/status/2132358684315619346)
@@ -40,7 +40,8 @@ The raw result on all 2,000 items was 273 to 549. All three decoding seeds gave 
 | C | 486 | 246 | 371 | 500 | 258 | 385 |
 | H | 500 | 8 | 45 | 500 | 8 | 45 |
 
-The net gain was 274 items, including 238 with no solution. We retrained C_s1 on Modal because ARC was offline.
+The net gain was 274 items, including 238 with no solution. We retrained C_s1 on [Modal](gen_shift/modal_runs/direct.md) because ARC was offline.
+[Nebius Token Factory](gen_shift/generators/raw/nebius_call.py) supplied the models that wrote generators C and H.
 We used one H100, bf16, batch 128, greedy decoding, up to 1,024 new tokens and decoding seeds 0, 1 and 2.
 
 ## How to reproduce
