@@ -34,7 +34,7 @@ partner_tracks: [nebius]
 title: "Don't trust your own test set: generator shift in synthetic fine-tuning data (Qwen3-4B, time-zone scheduling)"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Four models each wrote a data generator for one exact-answer task (time-zone meeting scheduling) from the same spec. We LoRA-tuned Qwen3-4B-Instruct-2507 in Halo on one generator at a time and tested on all four, one never used for training. Gains on the training generator's own items overstate gains elsewhere. Pre-registered comparison (plain accuracy, 500 items per set): own-generator gain minus mean gain on the other two training generators is +9.9 points for direct-answer students and +28.3 for step-by-step students. Standardized to the held-out generator's item mix (post hoc): +6.1 and +30.0. The own test set ranks the direct-answer students C first and the held-out set ranks C last. These are mean ranks on all items. In the separate standardized analysis, no pair met the criterion for a stable reversal (0 of 6). Submitted model: the direct-answer LoRA trained on generator C, seed 1. Code in competition/gen_shift/."
+description: "Four models each wrote a data generator for one exact-answer task (time-zone meeting scheduling) from the same spec. We LoRA-tuned Qwen3-4B-Instruct-2507 in Halo on one generator at a time and tested on all four, one never used for training. On average, gains on the training generator's own items overstate gains elsewhere. Comparison fixed before training (plain accuracy, 500 items per set): own-generator gain minus mean gain on the other two training generators is +9.9 points for direct-answer students and +28.3 for step-by-step students. Standardized to the held-out generator's item mix (post hoc): +6.1 and +30.0. The own test set ranks the direct-answer students C first and the held-out set ranks C last. These are mean ranks on all items. In the separate standardized analysis, no pair met the criterion for a stable reversal (0 of 6). Submitted model: the direct-answer LoRA trained on generator C, seed 1. Code in competition/gen_shift/."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -68,13 +68,13 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "exact-match accuracy, all four eval sets pooled (A, B, C and held-out H; 500 items each)"
-  unit: "fraction of 2,000 items correct"
-  baseline: 0.1365    # headline number WITHOUT your change (base commit, or the base model)
-  value: 0.2745       # the same WITH it
+  metric: "exact-match accuracy, pooled after excluding schedules that match a C training input when names are ignored"
+  unit: "fraction of 1,986 items correct"
+  baseline: 0.13141994    # headline number WITHOUT your change (base commit, or the base model)
+  value: 0.26938570       # the same WITH it
   repeats: 3     # how many times you measured each side. At least 3.
   seed: 1
-  conditions: "Qwen/Qwen3-4B-Instruct-2507 revision cdbee75f17c01a7cc42f958dc650907174af0554, bf16, transformers in the Halo hopper-1.3.0 image, greedy decoding, max 1024 new tokens, batch 128, eval seeds 0-2 (greedy: seeds do not change replies), one H100; adapter retrained with train.sh (training seed 1)"
+  conditions: "Qwen/Qwen3-4B-Instruct-2507 revision cdbee75f17c01a7cc42f958dc650907174af0554, bf16, transformers in the Halo hopper-1.3.0 image, greedy decoding, max 1024 new tokens, batch 128, eval seeds 0-2 (greedy: seeds do not change replies), one H100; adapter retrained with train.sh (training seed 1). Post hoc scoring excludes 14 of 500 C items. A, B and H each retain 500. The command prints both scores."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -82,7 +82,7 @@ result:
   points:
     - {label: "set A (training generator, not the adapter's)", baseline: 0.010, value: 0.098}
     - {label: "set B (training generator, not the adapter's)", baseline: 0.004, value: 0.140}
-    - {label: "set C (the adapter's own training generator)", baseline: 0.516, value: 0.770}
+    - {label: "set C (the adapter's own training generator)", baseline: 0.50617284, value: 0.76337449}
     - {label: "set H (held-out generator, never trained on)", baseline: 0.016, value: 0.090}
 
 # ------------------------------------------------------------------------------------------------------------
@@ -112,9 +112,9 @@ finetune:
   command: "bash competition/gen_shift/train.sh"           # the training command you ran. Its seed goes in result.seed.
   dataset: "https://huggingface.co/datasets/sunnyadn/tz-meeting-genshift"           # where your FULL training dataset is, on HuggingFace
   dataset_code: "competition/gen_shift/generators/C.py"      # path of the code that generated it
-  generated_with: ["Nebius: deepseek-ai/DeepSeek-V4-Pro-0813 (wrote the generator program C.py; the program generated the items)"]    # models that generated the data, each as "<service>: <model>"
+  generated_with: ["Nebius: deepseek-ai/DeepSeek-V4-Pro-0813 (wrote the generator program C.py; the program generated the items)", "Claude Code: claude-opus-5-5 (A, generation transcript)", "Codex CLI: gpt-6.1-sol (B, generation log)", "Nebius: moonshotai/Kimi-K3.1-Pro (H)"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "bash competition/gen_shift/eval.sh --adapter sunnyadn/qwen3-4b-tz-genshift-C_s1 --seed 0 --out ft.json"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: "competition/gen_shift/data/{A,B,C,H}/eval/items.jsonl (also in the HF dataset); generators A.py, B.py, H.py written by Claude Opus via Claude Code, a GPT model via Codex CLI, and Kimi-K3.1-Pro via Nebius"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_data: "https://huggingface.co/datasets/sunnyadn/tz-meeting-genshift/tree/7f3eb5d7ee568490e573171facf4fc7e6ad67b3a"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -125,7 +125,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Nebius Token Factory API: DeepSeek-V4-Pro wrote training/eval generator C and Kimi-K3.1-Pro wrote the held-out eval generator H (one generation call each, plus one repair call for C)"          # which partner platforms you used, and for what
-  url: ""           # where to look at what you built, for example a demo
+  url: "https://github.com/sunnyadn/halo/blob/ft-genshift/competition/gen_shift/generators/raw/nebius_call.py"           # where to look at what you built, for example a demo
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -153,16 +153,16 @@ final_review: true
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: ["Qwen/Qwen3-4B-Instruct-2507 (base model, Apache-2.0)"]       # anyone else's published work you reused. You only get credit for what you add on top.
+builds_on: ["Qwen/Qwen3-4B-Instruct-2507 (base model, Apache-2.0)", "Halo 1.3.0 examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml (adapted LoRA recipe)"]       # anyone else's published work you reused. You only get credit for what you add on top.
 writeup: "https://huggingface.co/spaces/sunnyadn/generator-shift-writeup"         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/gen_shift/reanalysis/scores.csv", "competition/gen_shift/reanalysis/replay.py"]       # paths with logs, traces or profiles
-agents: [{name: "Claude Code", model: "claude-opus-5-5"}, {name: "Codex", model: "GPT (Codex CLI default)"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Submitted adapter retrained with train.sh on Modal (one H100) because the cluster holding the original weights (ARC) could not be reached at submission time; it is not bit-identical to the original (original weights: 271 -> 550 of 2,000; retrained: 273 -> 549). Eval seeds 0, 1 and 2 gave identical replies on both sides (greedy). The study numbers (pre-registered +9.9 / +28.3; post hoc standardized +6.1 / +30.0 / +13.2 points) come from the original 18 adapters and are recomputed from saved per-item scores by reanalysis/replay.py. The step-by-step numbers belong to a separate set of step-by-step students, not to this adapter. Net gain 276 items, 238 of them no-solution items."           # free form: anything else the judges should know
-limitations: "One task, one 4B student, three training generators and one held-out generator. The standardized view was chosen after seeing results. C_s1 gains mostly by recognizing no-solution items. Tool use regressed slightly on BFCL parallel (-3.0), parallel-multiple (-4.5) and irrelevance (-2.1 points); IFEval and BFCL simple/live did not drop, MMLU 76.8 -> 76.7, GSM8K -1 to -2 points (original weights, vLLM)."     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["competition/gen_shift/measurements/", "competition/gen_shift/reanalysis/scores.csv", "competition/gen_shift/reanalysis/replay.py"]       # paths with logs, traces or profiles
+agents: [{name: "Claude Code", model: "claude-opus-5-5"}, {name: "Codex", model: "gpt-6.1-sol (generator B), gpt-6.3-astra (review and revisions)"}]          # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "Submitted adapter retrained with train.sh on Modal (one H100) because the cluster holding the original weights (ARC) could not be reached at submission time; it is not bit-identical to the original (original weights: 271 -> 550 of 2,000; retrained: 273 -> 549). Eval seeds 0, 1 and 2 gave identical replies on both sides (greedy). The study numbers (planned +9.9 / +28.3; post hoc standardized +6.1 / +30.0 / +13.2 points) come from the original 18 adapters and are recomputed from saved per-item scores by reanalysis/replay.py. The step-by-step numbers belong to a separate set of step-by-step students, not to this adapter. A 5 to 49, B 2 to 70 and H 8 to 45, each out of 500. On the 1,986 retained items, 261 to 535 correct (C 246 to 371 of 486), net gain 274 including 238 no-solution items. Raw scores 273 to 549 of 2,000 (C 258 to 385 of 500), net gain 276. We could not separate the agent sessions from private work for public release."           # free form: anything else the judges should know
+limitations: "One task, one 4B student, three training generators and one held-out generator. The standardized view was chosen after seeing results. Most of the gain comes from answering “no slot” more often. On A, B and H the adapter gave that answer on 150 of 196 unsolvable items (76.5%) and on 985 of 1,304 solvable items (75.5%). The base model gave it on 123 of those 1,304 solvable items. Tool use regressed slightly on BFCL parallel (-3.0), parallel-multiple (-4.5) and irrelevance (-2.1 points); IFEval and BFCL simple and multiple combined, live_simple and live_multiple did not drop, MMLU 76.8 -> 76.7, GSM8K -1 to -2 points (original weights, vLLM)."     # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

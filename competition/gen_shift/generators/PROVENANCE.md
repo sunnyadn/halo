@@ -1,7 +1,7 @@
 # Generator provenance (skill 1, spec_tz.md)
 
-- A: claude-opus (Claude Code `claude -p --model opus`, subscription; tools not explicitly disabled, non-interactive); raw A_opus.md sha256 707ccfc3154bd844dd8b5127ca2feccc00f4a64b325d9f7659894eaaa7a3e28f; 1 code blocks, longest saved (763 lines); 2026-12-12
-- B: GPT default model via `codex exec -s read-only` (subscription; read-only sandbox, could run commands); raw B_gpt.md sha256 cfeff8609b5148516799a00383c0d06712eee35a04182d26f3aad32df1462702; 1 code blocks, longest saved (519 lines); 2026-12-12
+- A: claude-opus-5-5 (model ID from the generation transcript) (Claude Code `claude -p --model opus`, subscription; tools not explicitly disabled, non-interactive); raw A_opus.md sha256 707ccfc3154bd844dd8b5127ca2feccc00f4a64b325d9f7659894eaaa7a3e28f; 1 code blocks, longest saved (763 lines); 2026-12-12
+- B: gpt-6.1-sol (model ID from the generation log) via `codex exec -s read-only` (subscription; read-only sandbox, could run commands); raw B_gpt.md sha256 cfeff8609b5148516799a00383c0d06712eee35a04182d26f3aad32df1462702; 1 code blocks, longest saved (519 lines); 2026-12-12
 - C: deepseek-ai/DeepSeek-V4-Pro-0813 (Nebius API, temperature 0.6, no tools); raw C_deepseek.md sha256 71871c97019d0778ed230ee0fac0870a952000c54141d2aa4ccdf900b0ea1fe7; 1 code blocks, longest saved (461 lines); 2026-12-12
 - H: moonshotai/Kimi-K3.1-Pro (Nebius API, temperature 0.6, no tools) -- HELD-OUT; raw H_kimi.md sha256 fe47efc922261f94a0321074055f24a721f94d50f4e4644dcc327f0a73268302; 1 code blocks, longest saved (573 lines); 2026-12-12
 - validate.py harness fixed 2026-12-12 (-I dropped PYTHONHASHSEED; now -s -P); all four: 300/300 agree with reference, deterministic, seed 1

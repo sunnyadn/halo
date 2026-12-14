@@ -35,9 +35,10 @@ def seed_everything(seed: int) -> None:
 
 
 def load_items(data_dir: Path, sets, limit: int):
+    from inputs_hf import eval_path
     by_set = {}
     for g in sets:
-        items = shuffled(read_jsonl(data_dir / g / "eval" / "items.jsonl"))[:limit]
+        items = shuffled(read_jsonl(eval_path(g, data_dir)))[:limit]
         if len(items) < limit:
             raise SystemExit(f"eval set {g} has {len(items)} items, fewer than --limit {limit}")
         by_set[g] = items
@@ -76,7 +77,16 @@ def main():
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--dtype", default="bfloat16")
     ap.add_argument("--attn", default="sdpa", help="attn_implementation passed to from_pretrained")
+    ap.add_argument("--check-inputs", action="store_true", help="verify the inputs without loading a model")
     args = ap.parse_args()
+    by_set = load_items(Path(args.data_dir), args.sets, args.limit)
+    training = None
+    if args.skill == "tz":
+        from paired_score import training_fingerprints
+        training = training_fingerprints(os.environ.get("GENSHIFT_C_TRAIN"))
+    if args.check_inputs:
+        print("Verified inputs", {g: len(items) for g, items in by_set.items()})
+        return
 
     import torch
     import transformers
@@ -87,7 +97,6 @@ def main():
     skill = get_skill(args.skill)
     if args.max_new_tokens is None:
         args.max_new_tokens = 2048 if args.skill == "tz_worked" else 1024
-    by_set = load_items(Path(args.data_dir), args.sets, args.limit)
 
     tok = AutoTokenizer.from_pretrained(args.base_model, revision=args.revision)
     tok.padding_side = "left"
@@ -198,6 +207,9 @@ def main():
                      "total": round(time.time() - t_start, 1)},
         "predictions": raw,
     }
+    if args.skill == "tz":
+        from paired_score import report
+        report(result, by_set, training, strict=True)
     write_json(args.out, result)
     write_jsonl(args.out.removesuffix(".json") + ".raw.jsonl", raw)
     print(f"wrote {args.out}; total {result['timing_s']['total']}s on {gpu}", flush=True)

@@ -6,11 +6,13 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."                       # repository root
 G=competition/gen_shift
-DATASET=${GENSHIFT_DATASET:-sunnyadn/tz-meeting-genshift}
-W=$G/work; mkdir -p "$W/sft"
-[ -f "$W/data/C/train_s1/items.jsonl" ] || hf download "$DATASET" --repo-type dataset --local-dir "$W/data" --include "C/train_s1/*"
-python $G/build_sft.py --skill tz --train "$W/data/C/train_s1/items.jsonl" \
+W=$(mktemp -d /tmp/halo-C-s1.XXXXXXXX)
+echo "Training outputs: $W/checkpoints/C_s1"
+mkdir -p "$W/sft"
+sed "s|competition/gen_shift/work/|$W/|g" "$G/halo_configs/qwen3_4b_tz_lora_C_s1.yaml" > "$W/train.yaml"
+python $G/inputs_hf.py
+python $G/build_sft.py --skill tz --train "$G/data/C/train_s1/items.jsonl" \
   --eval-sets $G/data/A/eval/items.jsonl $G/data/B/eval/items.jsonl $G/data/C/eval/items.jsonl $G/data/H/eval/items.jsonl \
   --n-train 2000 --out "$W/sft/C_s1.jsonl"
 echo "ff26b043e91585f03a0e5a90a7c4b3746b469adf6af938192c5b6c549d83dec9  $W/sft/C_s1.jsonl" | sha256sum -c -
-PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py $G/halo_configs/qwen3_4b_tz_lora_C_s1.yaml --seed=1 --data_seed=1 --report_to=none
+PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True python scripts/training/sft.py "$W/train.yaml" --seed=1 --data_seed=1 --report_to=none

@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 sys.path.insert(0, ".")
 import reference as R
 import skills
+from inputs_hf import eval_path
 
 ALLDAYS = {"Mon", "Tue", "Wed", "Thu", "Fri"}
 
@@ -41,12 +42,12 @@ def feats(item):
     }
 
 def evaluated_keys(test):
-    return [it["key"] for it in skills.shuffled(skills.read_jsonl(f"data/{test}/eval/items.jsonl"))[:500]]
+    return [it["key"] for it in skills.shuffled(skills.read_jsonl(eval_path(test)))[:500]]
 
 def load():
     out = {}
     for t in "ABCH":
-        items = {json.loads(l)["key"]: json.loads(l) for l in open(f"data/{t}/eval/items.jsonl")}
+        items = {json.loads(l)["key"]: json.loads(l) for l in open(eval_path(t))}
         ks = evaluated_keys(t)
         assert len(ks) == 500 and len(set(ks)) == 500, (t, len(ks))
         out[t] = {k: feats(items[k]) for k in ks}
