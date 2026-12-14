@@ -14,8 +14,9 @@ bash eval.sh --adapter <hf-repo-id-or-local-dir> --seed 0 --out ft.json
   the seed has no effect, so three seeds give three identical runs. `--temperature/--top_p/--top_k` turn sampling on;
   a sampled run is reproducible for a given seed.
 - Scoring: exact match of the JSON answer against a deterministic reference solver (`eval.py`, `reference.py`).
-- We measured on an NVIDIA RTX PRO 6000 Blackwell Server Edition and repeated base and one adapter on an
-  A100-PCIE-40GB. A full run takes about 3 minutes for the base model and 3.5 minutes per adapter on the RTX PRO 6000.
+- The study's evaluations ran on an NVIDIA RTX PRO 6000 Blackwell Server Edition (base and one adapter repeated on an
+  A100-PCIE-40GB), about 3 minutes for the base model and 3.5 minutes per adapter. The submitted adapter and the base
+  model were scored for the submission on one H100 (Modal), about 5 minutes each.
 - Expect a few items per 500 to change on another GPU type or another batch size: greedy decoding in bf16 flips
   near-tied tokens. On one GPU, base on set C scored 256/500 at batch 128 and 259/500 at batch 1; an A100 and an
   RTX PRO 6000 gave word-for-word identical replies on about 80% of items.

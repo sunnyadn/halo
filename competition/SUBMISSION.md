@@ -18,9 +18,12 @@ update this file in the same commit as the manifest, and state no number here th
 Four models each wrote, from one spec, a program that generates questions and checked answers for one task:
 scheduling a meeting across time zones. We LoRA-tuned Qwen3-4B-Instruct-2507 in Halo on items from one generator at a
 time and tested on all four generators, one of which (H) was never used for training. Gains measured on the training
-generator's own items overstate the gains on other generators' items: by 6.1 points for direct-answer students and
-30.0 points for step-by-step students (13.2 against H). No generator pair stably reversed rank (0 of 6), which does not
-show that own-generator tests pick the better model. The submitted adapter is the direct-answer LoRA trained on
+generator's own items overstate the gains on other generators' items. In the comparison fixed before training (plain
+accuracy, 500 items per set), the own-generator gain exceeds the mean gain on the other two training generators by 9.9
+points for direct-answer students and 28.3 points for step-by-step students. Standardizing to the held-out
+generator's item mix, chosen after seeing results, gives 6.1 and 30.0 (13.2 against H for step-by-step). The own test
+set ranks the direct-answer students C first, H ranks C last, but that difference is within noise; no generator pair
+stably reversed rank. The submitted adapter is the direct-answer LoRA trained on
 generator C with seed 1. Code, data generators and analysis are in `competition/gen_shift/`.
 
 ## Result
@@ -55,8 +58,8 @@ Qwen/Qwen3-4B-Instruct-2507 (base model). Nothing else reused.
 
 ## Limits
 
-One task, one 4B student, three training generators and one held-out generator. The direct-answer overstatement comes
-mostly from one generator (B). C_s1 gains mostly by recognizing no-solution items. With the original weights, tool use
+One task, one 4B student, three training generators and one held-out generator. The standardized view was chosen after
+seeing results. C_s1 gains mostly by recognizing no-solution items. With the original weights, tool use
 regressed slightly on BFCL parallel (-3.0), parallel-multiple (-4.5) and irrelevance (-2.1 points); IFEval and BFCL
 simple and live did not drop, MMLU went from 76.8 to 76.7 and GSM8K dropped 1 to 2 points.
 
