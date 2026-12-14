@@ -115,7 +115,7 @@ finetune:
   generated_with: ["Nebius: deepseek-ai/DeepSeek-V4-Pro-0813 (wrote the generator program C.py; the program generated the items)", "Claude Code: claude-opus-5-5 (A, generation transcript)", "Codex CLI: gpt-6.1-sol (B, generation log)", "Nebius: moonshotai/Kimi-K3.1-Pro (H)"]    # models that generated the data, each as "<service>: <model>"
   eval_command: "bash competition/gen_shift/eval.sh --adapter sunnyadn/qwen3-4b-tz-genshift-C_s1 --seed 0 --out ft.json"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
   eval_data: "https://huggingface.co/datasets/sunnyadn/tz-meeting-genshift/tree/7f3eb5d7ee568490e573171facf4fc7e6ad67b3a"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
-  post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
+  post: "https://x.com/SunnyYang1999/status/2132358684315619346"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
 # ------------------------------------------------------------------------------------------------------------

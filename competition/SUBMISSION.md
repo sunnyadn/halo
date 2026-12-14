@@ -12,6 +12,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Best-use tracks: nebius
 - Team lead: @sunnyadn
 - Branch of the public fork that holds the final code: ft-genshift
+- [Post on X](https://x.com/SunnyYang1999/status/2132358684315619346)
 
 ## What changed and why
 
