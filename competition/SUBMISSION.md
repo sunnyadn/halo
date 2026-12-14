@@ -64,4 +64,4 @@ simple and live did not drop, MMLU went from 76.8 to 76.7 and GSM8K dropped 1 to
 
 <!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
-- Rules read and accepted by: @sunnyadn, 2026-12-14
+- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->

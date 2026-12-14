@@ -19,3 +19,10 @@ bash eval.sh --adapter <hf-repo-id-or-local-dir> --seed 0 --out ft.json
 - Expect a few items per 500 to change on another GPU type or another batch size: greedy decoding in bf16 flips
   near-tied tokens. On one GPU, base on set C scored 256/500 at batch 128 and 259/500 at batch 1; an A100 and an
   RTX PRO 6000 gave word-for-word identical replies on about 80% of items.
+
+## Regenerating the data
+
+`gen_data.sh` rebuilds every item set from the generators with the current Python; `run_pilot.sh` is the original
+end-to-end runbook. Both need Python 3.12 and `tzdata==2026.6` (IANA 2026f), as pinned in `pyproject.toml`, for
+example `uv run --python 3.12 --with tzdata==2026.6 bash gen_data.sh`. Tests: `python -m pytest tests` in the same
+environment.

@@ -1,10 +1,16 @@
-"""Outcome-blind item features for the evaluated items (Addendum 5). Reads only data/*/eval/items.jsonl and the keys
-of one raw results file per test set (which 500 items were scored). Never reads correctness."""
+"""Outcome-blind item features for the evaluated items (Addendum 5). Reads only data/*/eval/items.jsonl; the 500
+scored items per set are the first 500 in the evaluation's fixed order (skills.shuffled). Never reads correctness.
+
+The frozen reanalysis/features.json used for the reported tables is kept as is. Rerunning this script writes
+reanalysis/features_recomputed.json. With tzdata 2026f, 4 Havana items get different features; one of them changes
+a stratum (A's selected items 421 -> 422), and the gaps become +6.07 / +29.95 / +13.18 points instead of
++6.08 / +29.95 / +13.22, with 0 of 6 stable rank reversals either way."""
 import json, sys, collections
 from datetime import date
 from zoneinfo import ZoneInfo
 sys.path.insert(0, ".")
 import reference as R
+import skills
 
 ALLDAYS = {"Mon", "Tue", "Wed", "Thu", "Fri"}
 
@@ -35,12 +41,7 @@ def feats(item):
     }
 
 def evaluated_keys(test):
-    keys = []
-    for line in open("results_arc/results/base.raw.jsonl"):
-        r = json.loads(line)
-        if r["test_gen"] == test:
-            keys.append(r["key"])
-    return keys
+    return [it["key"] for it in skills.shuffled(skills.read_jsonl(f"data/{test}/eval/items.jsonl"))[:500]]
 
 def load():
     out = {}
@@ -53,7 +54,7 @@ def load():
 
 if __name__ == "__main__":
     F = load()
-    json.dump(F, open("reanalysis/features.json", "w"))
+    json.dump(F, open("reanalysis/features_recomputed.json", "w"))
     for name in ["no_slot", "n_part", "n_zones", "n_offsets", "single_offset", "offset_change_near", "overnight",
                  "nonstd_days", "date_cross", "duration"]:
         print(f"== {name}")
