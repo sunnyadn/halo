@@ -66,7 +66,7 @@ def main():
     ap.add_argument("--data-dir", default=str(HERE / "data"), help="holds <SET>/eval/items.jsonl")
     ap.add_argument("--sets", nargs="+", default=["A", "B", "C", "H"])
     ap.add_argument("--limit", type=int, default=500, help="first N items per set after the fixed shuffle")
-    ap.add_argument("--max-new-tokens", type=int, default=1024)
+    ap.add_argument("--max-new-tokens", type=int, default=None, help="default 1024 for tz, 2048 for tz_worked")
     ap.add_argument("--temperature", type=float, default=0.0, help="0 = greedy (default, as in the pilot)")
     ap.add_argument("--top_p", "--top-p", dest="top_p", type=float, default=1.0)
     ap.add_argument("--top_k", "--top-k", dest="top_k", type=int, default=20,
@@ -85,6 +85,8 @@ def main():
     t_start = time.time()
     seed_everything(args.seed)
     skill = get_skill(args.skill)
+    if args.max_new_tokens is None:
+        args.max_new_tokens = 2048 if args.skill == "tz_worked" else 1024
     by_set = load_items(Path(args.data_dir), args.sets, args.limit)
 
     tok = AutoTokenizer.from_pretrained(args.base_model, revision=args.revision)

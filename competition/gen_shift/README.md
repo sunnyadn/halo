@@ -9,6 +9,14 @@ bash eval.sh --adapter none --seed 0 --out base.json                 # base mode
 bash eval.sh --adapter <hf-repo-id-or-local-dir> --seed 0 --out ft.json
 ```
 
+Step-by-step answers (the B_s1 adapter retrained with `train_worked.sh`) use the `tz_worked` prompt and score the final
+JSON answer; the generation limit defaults to 2,048 new tokens for this skill:
+
+```bash
+bash eval.sh --skill tz_worked --adapter none --seed 0 --out base_worked.json
+bash eval.sh --skill tz_worked --adapter sunnyadn/qwen3-4b-tz-genshift-worked-B_s1 --seed 0 --out worked.json
+```
+
 - Base model: Qwen/Qwen3-4B-Instruct-2507, revision cdbee75f17c01a7cc42f958dc650907174af0554, bf16.
 - Decoding: greedy, max 1024 new tokens, batch size 128 (the default; prompts sorted by length). Under greedy decoding
   the seed has no effect, so three seeds give three identical runs. `--temperature/--top_p/--top_k` turn sampling on;

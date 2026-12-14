@@ -6,7 +6,9 @@ from pathlib import Path
 import reference
 import reference_skill2
 
-SKILLS = {"tz": reference, "dates": reference_skill2}
+import reference_worked  # noqa: E402  (worked-solution variant of tz: step-by-step target, same answers)
+
+SKILLS = {"tz": reference, "tz_worked": reference_worked, "dates": reference_skill2}
 
 
 def get_skill(name: str):
