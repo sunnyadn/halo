@@ -1,4 +1,12 @@
-# Submitted C adapter and base model
+# Submitted B adapter and base model
+
+The manifest evaluates B on all 2,000 questions with `--skill tz_worked`. Its JSON result gives the four counts in `scores`.
+
+The files under [worked/](worked/) contain the recorded replies, scores and decoding settings. Each gzip file contains one JSON record with 2,000 predictions. The initial seed 1 pair used a local copy of the retrained adapter. Run `python competition/gen_shift/worked_score.py` to verify the test inputs and rescore the final JSON answers. The script also prints the net gain on questions where the base model ran out of tokens and the results for solvable questions with multiple UTC offsets on H.
+
+The two additional pairs (seeds 0 and 2) used the public adapter. See [commands, exit codes and downloaded revisions](worked/public_runs.json). The checksums are for the uncompressed files.
+
+## Direct-answer comparison with C and the base model
 
 Each file contains all 2,000 replies from one H100 run, the scoring flags, decoding settings and library versions.
 The file with no seed suffix uses decoding seed 0. The suffixes mark seeds 1 and 2. The adapter training seed is 1.
@@ -21,7 +29,7 @@ It ignores the answers and uses the same rule on both models. All 14 matches in 
 | H | 500 | 8 | 45 | 500 | 8 | 45 |
 | Total | 1,986 | 261 | 535 | 2,000 | 273 | 549 |
 
-The command in the manifest generates all replies in the original order and batches. It prints the raw result,
+The direct-answer command on [C’s model card](https://huggingface.co/sunnyadn/qwen3-4b-tz-genshift-C_s1) prints the raw result,
 then the score after removing matches. The latter appears in `official` in new JSON files. Each set has a count
 and a denominator. The total weights each item equally. If any input is unavailable or fails verification,
 the command stops before loading the model.

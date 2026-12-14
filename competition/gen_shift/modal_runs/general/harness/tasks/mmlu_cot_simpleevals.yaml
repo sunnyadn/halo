@@ -1,0 +1,30 @@
+# MMLU (cais/mmlu "all", test split, 14042 q), zero-shot CoT with the openai/simple-evals MMLU prompt,
+# chat template applied by lm-eval, greedy. Score = last "Answer: X" letter in the reply.
+task: mmlu_cot_simpleevals
+dataset_path: cais/mmlu
+dataset_name: all
+test_split: test
+output_type: generate_until
+num_fewshot: 0
+doc_to_text: "Answer the following multiple choice question. The last line of your response should be of the following format: 'Answer: $LETTER' (without quotes) where LETTER is one of ABCD. Think step by step before answering.\n\n{{question.strip()}}\n\nA) {{choices[0]}}\nB) {{choices[1]}}\nC) {{choices[2]}}\nD) {{choices[3]}}"
+doc_to_target: "{{['A', 'B', 'C', 'D'][answer]}}"
+generation_kwargs:
+  until: []
+  do_sample: false
+  temperature: 0.0
+  max_gen_toks: 2048
+filter_list:
+  - name: answer-letter
+    filter:
+      - function: regex
+        regex_pattern: "(?i)Answer[ \\t]*:[ \\t]*\\**[ \\t]*\\$?\\(?([A-D])\\b"
+        group_select: -1
+        fallback: "[invalid]"
+      - function: take_first
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+    ignore_case: true
+metadata:
+  version: 1.0

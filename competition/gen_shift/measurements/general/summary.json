@@ -1,0 +1,262 @@
+{
+ "base": {
+  "extra": {
+   "IFEval inst-strict": 0.8908872901678657,
+   "IFEval inst-loose": 0.9088729016786571,
+   "IFEval mean reply chars": 1611.3160813308687,
+   "GSM8K no 'The final answer is' rate": 0.004548900682335102,
+   "GSM8K mean reply chars": 552.7293404094011,
+   "GSM8K 0-shot no \\boxed rate": 0.012130401819560273,
+   "BFCL simple_python unparseable-output rate": 0.0,
+   "BFCL simple_python wrong-call-count rate": 0.0,
+   "BFCL multiple unparseable-output rate": 0.0,
+   "BFCL multiple wrong-call-count rate": 0.025,
+   "BFCL parallel unparseable-output rate": 0.0,
+   "BFCL parallel wrong-call-count rate": 0.035,
+   "BFCL parallel_multiple unparseable-output rate": 0.0,
+   "BFCL parallel_multiple wrong-call-count rate": 0.03,
+   "BFCL irrelevance: called a tool when none fits (rate)": 0.1125,
+   "BFCL live_simple unparseable-output rate": 0.0,
+   "BFCL live_simple wrong-call-count rate": 0.046511627906976744,
+   "BFCL live_multiple unparseable-output rate": 0.0,
+   "BFCL live_multiple wrong-call-count rate": 0.03513770180436847
+  },
+  "bench": {
+   "IFEval prompt-strict": {
+    "acc": 0.8410351201478743,
+    "n": 541
+   },
+   "IFEval prompt-loose": {
+    "acc": 0.8687615526802218,
+    "n": 541
+   },
+   "GSM8K strict": {
+    "acc": 0.9279757391963609,
+    "n": 1319
+   },
+   "GSM8K flexible": {
+    "acc": 0.9272175890826384,
+    "n": 1319
+   },
+   "GSM8K 0-shot boxed": {
+    "acc": 0.9363153904473086,
+    "n": 1319
+   },
+   "GSM8K 0-shot last-number": {
+    "acc": 0.8081880212282032,
+    "n": 1319
+   },
+   "BFCL simple_python": {
+    "acc": 0.955,
+    "n": 400
+   },
+   "BFCL multiple": {
+    "acc": 0.935,
+    "n": 200
+   },
+   "BFCL parallel": {
+    "acc": 0.925,
+    "n": 200
+   },
+   "BFCL parallel_multiple": {
+    "acc": 0.9,
+    "n": 200
+   },
+   "BFCL irrelevance": {
+    "acc": 0.8875,
+    "n": 240
+   },
+   "BFCL live_simple": {
+    "acc": 0.7906976744186046,
+    "n": 258
+   },
+   "BFCL live_multiple": {
+    "acc": 0.7654320987654321,
+    "n": 1053
+   },
+   "BFCL simple+multiple": {
+    "acc": 0.9483333333333334,
+    "n": 600
+   },
+   "BFCL non-live AST (4 cats pooled)": {
+    "acc": 0.934,
+    "n": 1000
+   }
+  }
+ },
+ "B_s1": {
+  "extra": {
+   "IFEval inst-strict": 0.8585131894484412,
+   "IFEval inst-loose": 0.8717026378896883,
+   "IFEval mean reply chars": 1388.5896487985212,
+   "GSM8K no 'The final answer is' rate": 0.002274450341167551,
+   "GSM8K mean reply chars": 292.18043972706596,
+   "GSM8K 0-shot no \\boxed rate": 0.3457164518574678,
+   "BFCL simple_python unparseable-output rate": 0.0,
+   "BFCL simple_python wrong-call-count rate": 0.0,
+   "BFCL multiple unparseable-output rate": 0.0,
+   "BFCL multiple wrong-call-count rate": 0.015,
+   "BFCL parallel unparseable-output rate": 0.0,
+   "BFCL parallel wrong-call-count rate": 0.045,
+   "BFCL parallel_multiple unparseable-output rate": 0.0,
+   "BFCL parallel_multiple wrong-call-count rate": 0.045,
+   "BFCL irrelevance: called a tool when none fits (rate)": 0.17083333333333334,
+   "BFCL live_simple unparseable-output rate": 0.0,
+   "BFCL live_simple wrong-call-count rate": 0.01937984496124031,
+   "BFCL live_multiple unparseable-output rate": 0.000949667616334283,
+   "BFCL live_multiple wrong-call-count rate": 0.017094017094017096
+  },
+  "bench": {
+   "IFEval prompt-strict": {
+    "acc": 0.7929759704251387,
+    "n": 541,
+    "diff": -0.04805914972273562,
+    "se_requested": 0.022231769147543504,
+    "se_paired": 0.016625587298904888,
+    "n_better": 28,
+    "n_worse": 54,
+    "flag": true
+   },
+   "IFEval prompt-loose": {
+    "acc": 0.8114602587800369,
+    "n": 541,
+    "diff": -0.0573012939001849,
+    "se_requested": 0.020530390193485223,
+    "se_paired": 0.016046551611211133,
+    "n_better": 23,
+    "n_worse": 54,
+    "flag": true
+   },
+   "GSM8K strict": {
+    "acc": 0.8529188779378317,
+    "n": 1319,
+    "diff": -0.07505686125852917,
+    "se_requested": 0.010067005735929153,
+    "se_paired": 0.009520413191189823,
+    "n_better": 33,
+    "n_worse": 132,
+    "flag": true
+   },
+   "GSM8K flexible": {
+    "acc": 0.8521607278241091,
+    "n": 1319,
+    "diff": -0.07505686125852928,
+    "se_requested": 0.01011571650262665,
+    "se_paired": 0.009520413191189823,
+    "n_better": 33,
+    "n_worse": 132,
+    "flag": true
+   },
+   "GSM8K 0-shot boxed": {
+    "acc": 0.5724033358605004,
+    "n": 1319,
+    "diff": -0.3639120545868082,
+    "se_requested": 0.00950869519941986,
+    "se_paired": 0.014134686397370816,
+    "n_better": 21,
+    "n_worse": 501,
+    "flag": true
+   },
+   "GSM8K 0-shot last-number": {
+    "acc": 0.7877179681576952,
+    "n": 1319,
+    "diff": -0.020470053070507976,
+    "se_requested": 0.01533157131398942,
+    "se_paired": 0.014116872522791212,
+    "n_better": 160,
+    "n_worse": 187,
+    "flag": true
+   },
+   "BFCL simple_python": {
+    "acc": 0.955,
+    "n": 400,
+    "diff": 0.0,
+    "se_requested": 0.014658615214269054,
+    "se_paired": 0.00936585811581694,
+    "n_better": 7,
+    "n_worse": 7,
+    "flag": false
+   },
+   "BFCL multiple": {
+    "acc": 0.935,
+    "n": 200,
+    "diff": 0.0,
+    "se_requested": 0.024652586071242093,
+    "se_paired": 0.014177624100166718,
+    "n_better": 4,
+    "n_worse": 4,
+    "flag": false
+   },
+   "BFCL parallel": {
+    "acc": 0.91,
+    "n": 200,
+    "diff": -0.015000000000000013,
+    "se_requested": 0.02633913438213184,
+    "se_paired": 0.011157844211010742,
+    "n_better": 1,
+    "n_worse": 4,
+    "flag": false
+   },
+   "BFCL parallel_multiple": {
+    "acc": 0.87,
+    "n": 200,
+    "diff": -0.030000000000000027,
+    "se_requested": 0.03,
+    "se_paired": 0.015707758221392018,
+    "n_better": 2,
+    "n_worse": 8,
+    "flag": true
+   },
+   "BFCL irrelevance": {
+    "acc": 0.8291666666666667,
+    "n": 240,
+    "diff": -0.05833333333333324,
+    "se_requested": 0.028844951898035823,
+    "se_paired": 0.01626967928295596,
+    "n_better": 1,
+    "n_worse": 15,
+    "flag": true
+   },
+   "BFCL live_simple": {
+    "acc": 0.7868217054263565,
+    "n": 258,
+    "diff": -0.003875968992248069,
+    "se_requested": 0.03581767591086739,
+    "se_paired": 0.019416007042064063,
+    "n_better": 12,
+    "n_worse": 13,
+    "flag": false
+   },
+   "BFCL live_multiple": {
+    "acc": 0.7606837606837606,
+    "n": 1053,
+    "diff": -0.0047483380816714105,
+    "se_requested": 0.018466663629700245,
+    "se_paired": 0.009062373972999775,
+    "n_better": 43,
+    "n_worse": 48,
+    "flag": false
+   },
+   "BFCL simple+multiple": {
+    "acc": 0.9483333333333334,
+    "n": 600,
+    "diff": 0.0,
+    "se_requested": 0.012779830752951075,
+    "se_paired": 0.007823882220448075,
+    "n_better": 11,
+    "n_worse": 11,
+    "flag": false
+   },
+   "BFCL non-live AST (4 cats pooled)": {
+    "acc": 0.925,
+    "n": 1000,
+    "diff": -0.009000000000000008,
+    "se_requested": 0.01110351295761841,
+    "se_paired": 0.006079141054125653,
+    "n_better": 14,
+    "n_worse": 23,
+    "flag": false
+   }
+  }
+ }
+}

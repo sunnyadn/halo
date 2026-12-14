@@ -1,0 +1,78 @@
+[
+  {
+    "run": "worked_base_seed0",
+    "sha256": "a211f5240e5614fd06fce9dfc8698ac09b8b84654c0c8894dd075db7e3666294",
+    "cmd": [
+      "bash",
+      "competition/gen_shift/eval.sh",
+      "--skill",
+      "tz_worked",
+      "--adapter",
+      "none",
+      "--seed",
+      "0",
+      "--out",
+      "base.json"
+    ],
+    "rc": 0,
+    "adapter_snapshots": []
+  },
+  {
+    "run": "worked_base_seed2",
+    "sha256": "dd6e97c5f62bc3bd6cd3161b799655593a4c26355c6cb5385af9c8cc589fcf04",
+    "cmd": [
+      "bash",
+      "competition/gen_shift/eval.sh",
+      "--skill",
+      "tz_worked",
+      "--adapter",
+      "none",
+      "--seed",
+      "2",
+      "--out",
+      "base.json"
+    ],
+    "rc": 0,
+    "adapter_snapshots": []
+  },
+  {
+    "run": "worked_B_s1_seed0",
+    "sha256": "9c6e457f7d8cd6e4a372f4518c09f23ba947d5f56a17bf3e3d3f87748fd81fc2",
+    "cmd": [
+      "bash",
+      "competition/gen_shift/eval.sh",
+      "--skill",
+      "tz_worked",
+      "--adapter",
+      "sunnyadn/qwen3-4b-tz-genshift-worked-B_s1",
+      "--seed",
+      "0",
+      "--out",
+      "ft.json"
+    ],
+    "rc": 0,
+    "adapter_snapshots": [
+      "f364f36543ab859e2d1170f24714d896840562cc"
+    ]
+  },
+  {
+    "run": "worked_B_s1_seed2",
+    "sha256": "5c2042c38490b957ff1e781ae39acbca8ef63a0990b1f1c32bbe4c02da94ecc6",
+    "cmd": [
+      "bash",
+      "competition/gen_shift/eval.sh",
+      "--skill",
+      "tz_worked",
+      "--adapter",
+      "sunnyadn/qwen3-4b-tz-genshift-worked-B_s1",
+      "--seed",
+      "2",
+      "--out",
+      "ft.json"
+    ],
+    "rc": 0,
+    "adapter_snapshots": [
+      "f364f36543ab859e2d1170f24714d896840562cc"
+    ]
+  }
+]

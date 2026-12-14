@@ -1,4 +1,4 @@
-"""Recompute direct-answer scores from saved replies and the submitted C_s1 training input."""
+"""Recompute direct-answer scores from saved replies and the C_s1 training input."""
 import argparse
 import hashlib
 import http.client

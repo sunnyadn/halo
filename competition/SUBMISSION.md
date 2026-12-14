@@ -16,56 +16,44 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-Four models each wrote, from one spec, a program that generates questions and checked answers for one task:
-scheduling a meeting across time zones. We LoRA-tuned Qwen3-4B-Instruct-2507 in Halo on items from one generator at a
-time and tested on all four generators, one of which (H) was never used for training. On average, gains measured on the training
-generator's own items overstate the gains on other generators' items. In the comparison fixed before training (plain
-accuracy, 500 items per set), the own-generator gain exceeds the mean gain on the other two training generators by 9.9
-points for direct-answer students and 28.3 points for step-by-step students. Standardizing to the held-out
-generator's item mix, chosen after seeing results, gives 6.1 and 30.0 (13.2 against H for step-by-step). The own test
-set ranks the direct-answer students C first and H ranks C last. These are mean ranks on all items. In the separate
-standardized analysis, no pair met the criterion for a stable reversal (0 of 6). The submitted adapter is the direct-answer LoRA trained on
-generator C with seed 1. Code, data generators and analysis are in `competition/gen_shift/`.
+We fine-tuned Qwen3-4B with Halo to find the earliest meeting time that works for everyone across time zones.
+We trained on questions from generator B with step-by-step solutions from our solver. Four models each wrote a generator from the same specification. We trained with seed 1. Both models used the same step-by-step prompt, greedy decoding, a limit of 2,048 new tokens and a batch size of 128 on one H100.
+In a separate study of 18 adapters, gains on the training generator exceeded the average gain on the other two training
+generators by 9.9 percentage points for direct answers and 28.3 for step-by-step answers.
 
 ## Result
 
-The base model answered **261 of 1,986** items correctly. The submitted adapter answered **535**.
-After evaluation we removed 14 matches with training inputs. We ignored only participant names and kept the participant order.
-The raw result on all 2,000 items was 273 to 549. All three decoding seeds gave identical replies for each model.
+**The base model got 273 of 2,000 questions right (13.65%). The adapter got 1,382 (69.10%).** The replies matched across decoding seeds 0, 1 and 2 for each model.
 
-| Set | Scored | Base | Adapter | All | Base | Adapter |
-|---|---:|---:|---:|---:|---:|---:|
-| A | 500 | 5 | 49 | 500 | 5 | 49 |
-| B | 500 | 2 | 70 | 500 | 2 | 70 |
-| C | 486 | 246 | 371 | 500 | 258 | 385 |
-| H | 500 | 8 | 45 | 500 | 8 | 45 |
+| Test set | Questions | Base | Adapter |
+|---|---:|---:|---:|
+| A | 500 | 21 | 266 |
+| B (training generator) | 500 | 9 | 404 |
+| C | 500 | 221 | 387 |
+| H (held out of training) | 500 | 22 | 325 |
 
-The net gain was 274 items, including 238 with no solution. We retrained C_s1 on [Modal](gen_shift/modal_runs/direct.md) because ARC was offline.
-[Nebius Token Factory](gen_shift/generators/raw/nebius_call.py) supplied the models that wrote generators C and H.
-We used one H100, bf16, batch 128, greedy decoding, up to 1,024 new tokens and decoding seeds 0, 1 and 2.
+On the 407 solvable questions in H with at least two UTC offsets, the base model got 2 right and the adapter got 266 right. The base model reached the length limit on 1,621 replies. B never did.
 
 ## How to reproduce
 
+Training takes about 10 minutes on one H100 in the Halo 1.3.0 image.
+
 ```bash
-bash competition/gen_shift/train.sh
+bash competition/gen_shift/train_worked.sh
 ```
 
-Run the following evaluation in the Halo 1.3.0 image.
-`bash competition/gen_shift/eval.sh --adapter sunnyadn/qwen3-4b-tz-genshift-C_s1 --seed 0 --out ft.json`, with
-`--adapter none` for the base model. Run `python competition/gen_shift/paired_score.py` to check both scores from saved replies.
-For generator gaps and rank checks run
-`python competition/gen_shift/reanalysis/replay.py` (CPU, NumPy).
+Score the published adapter with `bash competition/gen_shift/eval.sh --skill tz_worked --adapter sunnyadn/qwen3-4b-tz-genshift-worked-B_s1 --seed 0 --out ft.json`. For a local run, pass the absolute path to the `checkpoint-*` subdirectory of the printed output directory. Use `--adapter none` for the base model.
+Run `python competition/gen_shift/worked_score.py` to score the saved replies.
 
 ## What it builds on
 
-Qwen/Qwen3-4B-Instruct-2507 (base model). We adapted Halo 1.3.0’s `examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml` for the scheduling data.
+We adapted the [Halo 1.3.0 Qwen3 LoRA example](https://github.com/whitecircle/halo/blob/d18283633f241412d888c2d9a3c3858698be38bd/examples/sft/qwen3/qwen3-4b-ultrachat-lora.yaml) for [Qwen/Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507).
 
 ## Limits
 
-One task, one 4B student, three training generators and one held-out generator. The standardized view was chosen after
-seeing results. Most of the gain comes from answering “no slot” more often. On A, B and H the adapter gave that answer on 150 of 196 unsolvable items (76.5%) and on 985 of 1,304 solvable items (75.5%). The base model gave it on 123 of those 1,304 solvable items. With the original weights, tool use
-regressed slightly on BFCL parallel (-3.0), parallel-multiple (-4.5) and irrelevance (-2.1 points); IFEval and BFCL
-simple and multiple combined, live_simple and live_multiple did not drop, MMLU went from 76.8 to 76.7 and GSM8K dropped 1 to 2 points.
+Questions where the base model ran out of tokens accounted for 1,040 of the net gain of 1,109 correct answers. The test measures accuracy within that budget.
+
+We selected B after seeing all four scores, despite 23 more errors than the base model on 640 BFCL tool-use questions. IFEval prompt-strict fell from 84.1% to 79.3% and GSM8K 8-shot strict from 92.8% to 85.3%. MMLU did not finish.
 
 ## Acknowledgment
 

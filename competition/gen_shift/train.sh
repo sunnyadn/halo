@@ -1,5 +1,5 @@
 #!/bin/bash
-# run.command: retrain the submitted adapter C_s1 from a clean checkout, inside the Halo 1.3.0 image, from the repo root:
+# Retrain the direct-answer comparison adapter C_s1 from a clean checkout, inside the Halo 1.3.0 image, from the repo root:
 #   bash competition/gen_shift/train.sh
 # Downloads the public dataset, rebuilds the SFT file (its sha256 must match the one we trained on), then runs Halo SFT
 # with seed 1. About 6 minutes of training on one H100.

@@ -1,0 +1,42 @@
+# GSM8K test (1319), zero-shot, Qwen-style math prompt (reason step by step, final answer in \boxed{}),
+# chat template applied by lm-eval, greedy. Robustness check for the gsm8k_cot_llama result.
+task: gsm8k_boxed_zeroshot
+dataset_path: openai/gsm8k
+dataset_name: main
+test_split: test
+output_type: generate_until
+num_fewshot: 0
+doc_to_text: "{{question}}\nPlease reason step by step, and put your final answer within \\boxed{}."
+doc_to_target: "{{answer.split('####')[-1].strip()}}"
+generation_kwargs:
+  until: []
+  do_sample: false
+  temperature: 0.0
+  max_gen_toks: 2048
+filter_list:
+  - name: boxed
+    filter:
+      - function: regex
+        regex_pattern: "\\\\boxed\\{[^0-9\\-}]*(-?[0-9][0-9,]*(?:\\.[0-9]+)?)"
+        group_select: -1
+        fallback: "[invalid]"
+      - function: take_first
+  - name: last-number
+    filter:
+      - function: regex
+        regex_pattern: "(-?[$0-9.,]{2,})|(-?[0-9]+)"
+        group_select: -1
+      - function: take_first
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+    ignore_case: true
+    ignore_punctuation: false
+    regexes_to_ignore:
+      - ","
+      - "\\$"
+      - "\\.$"
+      - "\\.0+$"
+metadata:
+  version: 1.0

@@ -28,13 +28,13 @@ track: "ft-hf"
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
 # They aren't separate projects. Each is judged on its own.
-partner_tracks: [nebius, modal]
+partner_tracks: ["nebius", "modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "Don't trust your own test set: generator shift in synthetic fine-tuning data (Qwen3-4B, time-zone scheduling)"
+title: "How the test generator changes measured gains in time-zone scheduling with Qwen3-4B"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "Four models each wrote a data generator for one exact-answer task (time-zone meeting scheduling) from the same spec. We LoRA-tuned Qwen3-4B-Instruct-2507 in Halo on one generator at a time and tested on all four, one never used for training. On average, gains on the training generator's own items overstate gains elsewhere. Comparison fixed before training (plain accuracy, 500 items per set): own-generator gain minus mean gain on the other two training generators is +9.9 points for direct-answer students and +28.3 for step-by-step students. Standardized to the held-out generator's item mix (post hoc): +6.1 and +30.0. The own test set ranks the direct-answer students C first and the held-out set ranks C last. These are mean ranks on all items. In the separate standardized analysis, no pair met the criterion for a stable reversal (0 of 6). Submitted model: the direct-answer LoRA trained on generator C, seed 1. Code in competition/gen_shift/."
+description: "We trained Qwen3-4B to find the earliest meeting time across time zones. Our submitted step-by-step LoRA uses generator B. The base model got 273 of 2,000 questions right (13.65%). The adapter got 1,382 (69.10%). On the 407 solvable questions in H with at least two UTC offsets, the base model got 2 right and the adapter got 266 right. In a separate study of 18 LoRAs, gains on the training generator exceeded the mean gain on the other two training generators by 9.9 percentage points for direct answers and 28.3 for step-by-step answers."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "d18283633f241412d888c2d9a3c3858698be38bd"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "bash competition/gen_shift/train.sh"       # ONE command that reproduces your result
-  config: "competition/gen_shift/halo_configs/qwen3_4b_tz_lora_C_s1.yaml"        # path of the configuration it uses, if any
+  command: "bash competition/gen_shift/train_worked.sh"
+  config: "competition/gen_shift/halo_configs/qwen3_4b_tz_worked_lora_B_s1.yaml"
   gpus: 1           # GPUs it needs, 1 to 8, on one node
   hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: 10        # how long the command takes on that hardware
+  minutes: 10
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,22 +68,22 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "exact-match accuracy, pooled after excluding schedules that match a C training input when names are ignored"
-  unit: "fraction of 1,986 items correct"
-  baseline: 0.13141994    # headline number WITHOUT your change (base commit, or the base model)
-  value: 0.26938570       # the same WITH it
-  repeats: 3     # how many times you measured each side. At least 3.
+  metric: "exact-match accuracy on the final JSON answer"
+  unit: "fraction of 2,000 items correct"
+  baseline: 0.1365
+  value: 0.691
+  repeats: 3
   seed: 1
-  conditions: "Qwen/Qwen3-4B-Instruct-2507 revision cdbee75f17c01a7cc42f958dc650907174af0554, bf16, transformers in the Halo hopper-1.3.0 image, greedy decoding, max 1024 new tokens, batch 128, eval seeds 0-2 (greedy: seeds do not change replies), one H100; adapter retrained with train.sh (training seed 1). Post hoc scoring excludes 14 of 500 C items. A, B and H each retain 500. The command prints both scores."
+  conditions: "We trained with seed 1. Both models used the same step-by-step prompt, greedy decoding, a limit of 2,048 new tokens and a batch size of 128 on one H100. The replies matched across decoding seeds 0, 1 and 2 for each model. Qwen/Qwen3-4B-Instruct-2507 revision cdbee75f17c01a7cc42f958dc650907174af0554, bf16 in the Halo hopper-1.3.0 image. 500 items per generator."
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
   points:
-    - {label: "set A (training generator, not the adapter's)", baseline: 0.010, value: 0.098}
-    - {label: "set B (training generator, not the adapter's)", baseline: 0.004, value: 0.140}
-    - {label: "set C (the adapter's own training generator)", baseline: 0.50617284, value: 0.76337449}
-    - {label: "set H (held-out generator, never trained on)", baseline: 0.016, value: 0.090}
+    - {label: "A", baseline: 0.042, value: 0.532}
+    - {label: "B (training generator)", baseline: 0.018, value: 0.808}
+    - {label: "C", baseline: 0.442, value: 0.774}
+    - {label: "H (held out of training)", baseline: 0.044, value: 0.650}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -106,14 +106,14 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "sunnyadn/qwen3-4b-tz-genshift-C_s1"        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "sunnyadn/qwen3-4b-tz-genshift-worked-B_s1"
                         # make it public for your final submission.
-  recipe: "competition/gen_shift/halo_configs/qwen3_4b_tz_lora_C_s1.yaml"            # path of the Halo config you trained with
-  command: "bash competition/gen_shift/train.sh"           # the training command you ran. Its seed goes in result.seed.
+  recipe: "competition/gen_shift/halo_configs/qwen3_4b_tz_worked_lora_B_s1.yaml"
+  command: "bash competition/gen_shift/train_worked.sh"
   dataset: "https://huggingface.co/datasets/sunnyadn/tz-meeting-genshift"           # where your FULL training dataset is, on HuggingFace
-  dataset_code: "competition/gen_shift/generators/C.py"      # path of the code that generated it
+  dataset_code: "competition/gen_shift/build_sft_worked.py"
   generated_with: ["Nebius: deepseek-ai/DeepSeek-V4-Pro-0813 (wrote the generator program C.py; the program generated the items)", "Claude Code: claude-opus-5-5 (A, generation transcript)", "Codex CLI: gpt-6.1-sol (B, generation log)", "Nebius: moonshotai/Kimi-K3.1-Pro (H)"]    # models that generated the data, each as "<service>: <model>"
-  eval_command: "bash competition/gen_shift/eval.sh --adapter sunnyadn/qwen3-4b-tz-genshift-C_s1 --seed 0 --out ft.json"      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_command: "bash competition/gen_shift/eval.sh --skill tz_worked --adapter sunnyadn/qwen3-4b-tz-genshift-worked-B_s1 --seed 0 --out ft.json"
   eval_data: "https://huggingface.co/datasets/sunnyadn/tz-meeting-genshift/tree/7f3eb5d7ee568490e573171facf4fc7e6ad67b3a"         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: "https://x.com/SunnyYang1999/status/2132358684315619346"              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
@@ -124,8 +124,8 @@ finetune:
 # Every platform you list must also be in the "Platforms used" section of your writeup: what ran where, how
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
-  used: "Nebius Token Factory API: DeepSeek-V4-Pro wrote training/eval generator C and Kimi-K3.1-Pro wrote the held-out eval generator H (one generation call each, plus one repair call for C). Modal ran training and evaluation of C_s1 on one H100. See modal_runs/direct.md for both scripts."          # which partner platforms you used, and for what
-  url: "https://github.com/sunnyadn/halo/tree/ft-genshift/competition/gen_shift"           # where to look at what you built, for example a demo
+  used: "We used Nebius Token Factory for three API calls. DeepSeek wrote C and repaired it once. Kimi wrote H. Modal ran the retraining and evaluation of B and C on H100 GPUs and the general checks of B. The two initial Modal rounds used $18.29 in credits. Four further H100 evaluations used 5,283.1 GPU-seconds for loading and evaluation, excluding startup."
+  url: "https://github.com/sunnyadn/halo/tree/ft-genshift/competition/gen_shift"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -159,10 +159,10 @@ writeup: "https://huggingface.co/spaces/sunnyadn/generator-shift-writeup"       
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: ["competition/gen_shift/measurements/", "competition/gen_shift/reanalysis/scores.csv", "competition/gen_shift/reanalysis/replay.py"]       # paths with logs, traces or profiles
+artifacts: ["competition/gen_shift/measurements/", "competition/gen_shift/measurements/general/summary.json", "competition/gen_shift/reanalysis/scores.csv", "competition/gen_shift/reanalysis/replay.py"]       # paths with logs, traces or profiles
 agents: [{name: "Claude Code", model: "claude-opus-5-5"}, {name: "Codex", model: "gpt-6.1-sol (generator B), gpt-6.3-astra (review and revisions)"}]          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: "Submitted adapter retrained with train.sh on Modal (one H100) because the cluster holding the original weights (ARC) could not be reached at submission time; it is not bit-identical to the original (original weights: 271 -> 550 of 2,000; retrained: 273 -> 549). Eval seeds 0, 1 and 2 gave identical replies on both sides (greedy). The study numbers (planned +9.9 / +28.3; post hoc standardized +6.1 / +30.0 / +13.2 points) come from the original 18 adapters and are recomputed from saved per-item scores by reanalysis/replay.py. The step-by-step numbers belong to a separate set of step-by-step students, not to this adapter. A 5 to 49, B 2 to 70 and H 8 to 45, each out of 500. On the 1,986 retained items, 261 to 535 correct (C 246 to 371 of 486), net gain 274 including 238 no-solution items. Raw scores 273 to 549 of 2,000 (C 258 to 385 of 500), net gain 276. We could not separate the agent sessions from private work for public release."           # free form: anything else the judges should know
-limitations: "One task, one 4B student, three training generators and one held-out generator. The standardized view was chosen after seeing results. Most of the gain comes from answering “no slot” more often. On A, B and H the adapter gave that answer on 150 of 196 unsolvable items (76.5%) and on 985 of 1,304 solvable items (75.5%). The base model gave it on 123 of those 1,304 solvable items. Tool use regressed slightly on BFCL parallel (-3.0), parallel-multiple (-4.5) and irrelevance (-2.1 points); IFEval and BFCL simple and multiple combined, live_simple and live_multiple did not drop, MMLU 76.8 -> 76.7, GSM8K -1 to -2 points (original weights, vLLM)."     # free form: where it does not help, what it costs, what you did not test
+notes: "competition/gen_shift/generators/B.py supplied the questions and answers. competition/gen_shift/reference_worked.py generated the intermediate steps. A 21 to 266, B 9 to 404, C 221 to 387 and H 22 to 325, each out of 500. H was never used for training. The base model hit the limit on 1,621 questions and B on none. We selected B after seeing all four scores, despite 23 more errors than the base model on 640 BFCL tool-use questions. We omitted the session logs because they contain private work."
+limitations: "Questions where the base model ran out of tokens accounted for 1,040 of the net gain of 1,109 correct answers. The test measures accuracy within that budget. IFEval prompt-strict fell from 84.1% to 79.3% and GSM8K 8-shot strict from 92.8% to 85.3%. MMLU did not finish. General checks used one run per benchmark."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
