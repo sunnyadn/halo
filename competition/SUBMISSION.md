@@ -22,8 +22,8 @@ generator's own items overstate the gains on other generators' items. In the com
 accuracy, 500 items per set), the own-generator gain exceeds the mean gain on the other two training generators by 9.9
 points for direct-answer students and 28.3 points for step-by-step students. Standardizing to the held-out
 generator's item mix, chosen after seeing results, gives 6.1 and 30.0 (13.2 against H for step-by-step). The own test
-set ranks the direct-answer students C first, H ranks C last, but that difference is within noise; no generator pair
-stably reversed rank. The submitted adapter is the direct-answer LoRA trained on
+set ranks the direct-answer students C first and H ranks C last. These are mean ranks on all items. In the separate
+standardized analysis, no pair met the criterion for a stable reversal (0 of 6). The submitted adapter is the direct-answer LoRA trained on
 generator C with seed 1. Code, data generators and analysis are in `competition/gen_shift/`.
 
 ## Result
